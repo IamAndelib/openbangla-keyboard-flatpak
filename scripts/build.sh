@@ -11,8 +11,13 @@ source "$(dirname "$0")/lib.sh"
 ensure_container "$0" "$@"
 
 manifest="$(find_manifest)"
-args=(--user --force-clean --ccache --install-deps-from=flathub
+args=(--user --force-clean --ccache
       --state-dir="$STATE_DIR" --repo="$REPO_DIR")
+# --install-deps-from only checks the --user installation, so it would pull a
+# second copy of the Fcitx5 app the host already has system-wide. Only let it
+# install deps when Fcitx5 is missing everywhere; devenv-setup.sh provides the
+# SDK and rust extension otherwise.
+flatpak info "$FCITX_APP" >/dev/null 2>&1 || args+=(--install-deps-from=flathub)
 [[ "${1:-}" == "--no-install" ]] || args+=(--install)
 [[ -n "${NO_ROFILES:-}" ]] && args+=(--disable-rofiles-fuse)
 
